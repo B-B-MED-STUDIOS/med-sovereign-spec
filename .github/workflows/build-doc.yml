@@ -1,0 +1,61 @@
+name: Build M.E.D Sovereign Specification Documents
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  generate-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Pandoc
+        run: sudo apt-get install -y pandoc
+
+      - name: Create output directory
+        run: mkdir -p output
+
+      - name: Build Annex A Volume 1
+        run: |
+          pandoc docs/annex-a-volume-1.md \
+            -o output/Annex-A-Volume-1.docx \
+            --highlight-style=tango \
+            --toc \
+            --toc-depth=3 \
+            -V geometry:margin=1in \
+            --metadata title="ANNEX A — VOLUME ONE: System Blueprint & Architecture"
+
+      - name: Build Annex B Volume 2
+        run: |
+          pandoc docs/annex-b-volume-2.md \
+            -o output/Annex-B-Volume-2.docx \
+            --highlight-style=tango \
+            --toc \
+            --toc-depth=3 \
+            -V geometry:margin=1in \
+            --metadata title="ANNEX B — VOLUME TWO: Governance and Oversight Framework"
+
+      - name: Build M.E.D Operator CLI Spec
+        run: |
+          pandoc docs/med-operator-cli-spec.md \
+            -o output/MED-Operator-CLI-Sovereign-Spec.docx \
+            --highlight-style=tango \
+            --toc \
+            --toc-depth=3 \
+            -V geometry:margin=1in \
+            --metadata title="M.E.D Operator CLI — Sovereign Core Specification"
+
+      - name: Upload All Documents
+        uses: actions/upload-artifact@v4
+        with:
+          name: med-sovereign-specs-${{ github.sha }}
+          path: output/*.docx
+          retention-days: 90
+
+      - name: List generated files
+        run: ls -lh output/
